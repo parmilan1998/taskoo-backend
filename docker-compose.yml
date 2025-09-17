@@ -14,7 +14,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d taskoo"]
       interval: 10s
@@ -29,37 +28,8 @@ services:
       dockerfile: Dockerfile
     container_name: taskoo-backend-container
     restart: unless-stopped
-    environment:
-      # Server Configuration
-      NODE_ENV: development
-      PORT: 9080
-
-      # Database Configuration
-      DB_TYPE: postgres
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
-      DB_DATABASE: taskoo
-
-      # TypeORM Configuration
-      TYPEORM_SYNCHRONIZE: "true"
-      TYPEORM_LOGGING: "true"
-      TYPEORM_MIGRATIONS_RUN: "false"
-
-      # Security
-      JWT_SECRET: dev-jwt-secret-key-change-in-production
-      BCRYPT_ROUNDS: 10
-
-      # CORS Configuration
-      CORS_ORIGIN: http://localhost:3000,http://localhost:3001
-
-      # Rate Limiting
-      RATE_LIMIT_WINDOW_MS: 900000
-      RATE_LIMIT_MAX_REQUESTS: 100
-
-      # Logging
-      LOG_LEVEL: debug
+    env_file:
+      - .env
     ports:
       - "9080:9080"
     volumes:
